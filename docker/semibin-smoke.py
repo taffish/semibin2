@@ -20,9 +20,9 @@ def run(*argv, fail=False, marker=None):
 
 def core():
     import SemiBin, numpy, pandas, sklearn, igraph, requests, safetensors, tqdm, numexpr, torch, argcomplete, shtab
-    assert md.version('SemiBin') == '2.6.1'
+    assert md.version('SemiBin') == '2.6.2'
     assert torch.version.cuda is None, 'This release is explicitly CPU-only'
-    assert run('SemiBin2', '--version').strip() == '2.6.1'
+    assert run('SemiBin2', '--version').strip() == '2.6.2'
     top_help = run('SemiBin2', '--help')
     for sub in ('single_easy_bin', 'multi_easy_bin', 'train_self', 'train_semi', 'bin', 'bin_long',
                 'generate_cannot_links', 'concatenate_fasta', 'install-skills'):
@@ -39,6 +39,16 @@ def core():
     Path('full').mkdir()
     out = concatenate_fasta(['S1.fa'], 1000, 'full', ':', keep_full_header=True)
     assert '>S1:c1 first description\n' in Path(out).read_text()
+    # 2.6.2 collects the directory actually returned by clustering and clears stale bins.
+    from SemiBin.main import collect_sample_bins
+    Path('sample bins').mkdir(); Path('empty bins').mkdir(); Path('combined').mkdir()
+    Path('sample bins/current.fa').write_text('>current\nACGT\n')
+    Path('combined/stale.fa').write_text('>old\nAAAA\n')
+    collect_sample_bins(logging.getLogger(), 'combined', [('S1', 'sample bins'), ('S2', 'empty bins')])
+    assert sorted(p.name for p in Path('combined').iterdir()) == ['S1_current.fa']
+    assert Path('combined/S1_current.fa').read_bytes() == Path('sample bins/current.fa').read_bytes()
+    collect_sample_bins(logging.getLogger(), 'combined', [('S2', 'empty bins')])
+    assert not list(Path('combined').iterdir())
     from SemiBin.gtdb import find_or_download_gtdb, download_GTDB_to
     for function, args in [(find_or_download_gtdb, (logging.getLogger(), '/missing', False)),
                            (find_or_download_gtdb, (logging.getLogger(), '/missing', True)),
@@ -64,19 +74,24 @@ def long_file():
         pass
     records = {'first': 'ACGT' * 25, 'last': 'TTTT' * 25}
     expected = ''.join(f'>{name}\n{seq}\n' for name, seq in records.items()).encode()
-    def read_entire_file(path, *_args, **_kwargs):
+    seen = []
+    def read_entire_file(path, *_args, **kwargs):
+        import hashlib
         received = subprocess.check_output(['cat', str(path)], timeout=10)
         assert received == expected, (len(received), len(expected))
+        assert kwargs['fasta_digest'] == 'sha256:' + hashlib.sha256(expected).hexdigest()
+        seen.append((path, kwargs['fasta_digest']))
         raise HandoffObserved
     data = pd.DataFrame(np.zeros((2, 137)), index=list(records))
     args = argparse.Namespace(num_process=1, orf_finder='prodigal', prodigal_output_faa=None)
     with patch('SemiBin.long_read_cluster.estimate_seeds', read_entire_file):
-        try:
-            cluster_long_read(logging.getLogger(), Semi_encoding_single(136), data,
-                              torch.device('cpu'), False, 1, '.', records, binned_length=0, args=args, minfasta=0)
-        except HandoffObserved:
-            return
-    raise AssertionError('did not reach the marker-reader hand-off')
+        for _ in range(2):
+            try:
+                cluster_long_read(logging.getLogger(), Semi_encoding_single(136), data,
+                                  torch.device('cpu'), False, 1, '.', records, binned_length=0, args=args, minfasta=0)
+            except HandoffObserved:
+                pass
+    assert len(seen) == 2 and seen[0][0] != seen[1][0] and seen[0][1] == seen[1][1]
 
 
 def models():

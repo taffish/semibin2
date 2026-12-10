@@ -1,7 +1,7 @@
 [package]
 name = "semibin2"
 kind = "tool"
-version = "2.6.1"
+version = "2.6.2"
 release = 1
 license = "Apache-2.0"
 main = "src/main.taf"
@@ -17,7 +17,7 @@ pipe = true
 command_mode = true
 
 [container]
-image = "ghcr.io/taffish/semibin2:2.6.1-r1"
+image = "ghcr.io/taffish/semibin2:2.6.2-r1"
 dockerfile = "docker/Dockerfile"
 build_platforms = "linux/amd64"
 
@@ -33,10 +33,10 @@ type = "github"
 repo = "BigDataBiology/SemiBin"
 homepage = "https://semibin.readthedocs.io/"
 manual = "https://semibin.readthedocs.io/en/latest/"
-release_url = "https://github.com/BigDataBiology/SemiBin/releases/tag/v2.6.1"
-downloads = "bioconda::semibin=2.6.1=pyhdfd78af_0; https://github.com/BigDataBiology/SemiBin/releases/download/v2.6.1/semibin-2.6.1-py3-none-any.whl"
-version = "2.6.1"
-commit = "bfce0e6000795bca61e442431e332928d6dae4df"
+release_url = "https://github.com/BigDataBiology/SemiBin/releases/tag/v2.6.2"
+downloads = "bioconda::semibin=2.6.2=pyhdfd78af_0"
+version = "2.6.2"
+commit = "7b25bf3b1d2b99c1f0bd030a85c257852c3cfa7f"
 license = "MIT"
 citation = "Pan et al. 2022, SemiBin: metagenomic binning through contrastive learning; Pan et al. 2023, SemiBin2: self-supervised contrastive learning leads to better MAGs"
 doi = "10.1038/s41467-022-29843-y; 10.1093/bioinformatics/btad209"

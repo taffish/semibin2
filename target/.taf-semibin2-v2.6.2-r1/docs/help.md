@@ -1,4 +1,4 @@
-semibin2 2.6.1-r1
+semibin2 2.6.2-r1
 
 Purpose:
   Bin metagenomic contigs with CPU self-supervised learning or a built-in model.
@@ -28,7 +28,7 @@ Common options and outputs:
   --environment selects one of 12 packaged pretrained models; no download needed.
   Default self-supervised mode trains from the supplied sample, without GTDB.
   Outputs include data.csv, data_split.csv, model.pt (when trained), output_bins/.
-  Use a new output directory: upstream may overwrite existing output files.
+  Use a new output directory: rerunning multi_easy_bin replaces its bins/ directory.
 
 Backend and platform:
   This is a linux/amd64 CPU image. Pick Docker, Podman or Linux Apptainer with

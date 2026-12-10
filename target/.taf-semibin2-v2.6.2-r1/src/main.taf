@@ -28,5 +28,5 @@ taf_semibin_mount() {
     elif test "$1" = apptainer; then printf -- '--bind=%s:/resources/semibin2:ro' "$taf_semibin_root"
     else printf -- '--volume=%s:/resources/semibin2:ro' "$taf_semibin_root"; fi
 }
-<taf-app:container:ghcr.io/taffish/semibin2:2.6.1-r1$@[docker/podman: --platform linux/amd64 "$(taf_semibin_mount docker)"][apptainer: "$(taf_semibin_mount apptainer)"]>
+<taf-app:container:ghcr.io/taffish/semibin2:2.6.2-r1$@[docker/podman: --platform linux/amd64 "$(taf_semibin_mount docker)"][apptainer: "$(taf_semibin_mount apptainer)"]>
 SemiBin2 ::*ARGV*::

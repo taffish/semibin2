@@ -100,7 +100,7 @@ def resources():
     helper.install(md5root, synthetic_catalog, source, 0)
     verify = ['semibin-db', 'verify', '--db-root', str(root), '--id', 'synthetic--1']
     record = json.loads(run('verify', verify))
-    assert record['app_release'] == '2.6.1-r1'
+    assert record['app_release'] == '2.6.2-r1'
     assert len(record['files']) >= 5 and not list(root.glob('*.stage-*'))
     # Old prepared members remain readable/idempotent; verification must not rewrite provenance.
     current_manifest = (member / 'manifest.json').read_bytes()

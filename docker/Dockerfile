@@ -35,7 +35,7 @@ USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV DEBIAN_FRONTEND=noninteractive PATH=/opt/conda/bin:${PATH} \
     PYTHONDONTWRITEBYTECODE=1 TAFFISH_ENV=TAFFISH TAFFISH_NAME=semibin2 \
-    TAFFISH_VERSION=2.6.1 TAFFISH_RELEASE=1 OMP_NUM_THREADS=1
+    TAFFISH_VERSION=2.6.2 TAFFISH_RELEASE=1 OMP_NUM_THREADS=1
 # Source drift: bookworm APT indexes/dependencies change with the repository; resolution occurs at install time, not against a historical snapshot.
 # On failure, check the suite, indexes and package status before validating a fix in an immutable successor; long-term rebuildability is not guaranteed.
 RUN set -eux; apt-get -o Acquire::Retries=3 update; \
@@ -53,7 +53,7 @@ COPY --chmod=0644 docker/gtdb-local.py /opt/conda/lib/python3.11/site-packages/S
 # Keep Python files non-executable, but make their parent traversable for ordinary SIF users.
 RUN set -eux; chmod 755 /usr/local/bin/semibin-db /opt/semibin2/share/testdata; \
     test "$(stat -c '%a' /opt/semibin2/share/testdata)" = 755; \
-    python -c "import importlib.metadata as m, semibin_validation; assert m.version('SemiBin') == '2.6.1'"; \
-    SemiBin2 --version | grep -Fx '2.6.1'
+    python -c "import importlib.metadata as m, semibin_validation; assert m.version('SemiBin') == '2.6.2'"; \
+    SemiBin2 --version | grep -Fx '2.6.2'
 WORKDIR /work
 ENTRYPOINT []

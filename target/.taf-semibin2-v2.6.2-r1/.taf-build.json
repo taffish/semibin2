@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-semibin2-v2.6.2-r1",
+  "schema": "taffish.build/v1",
+  "source_sha256": "f3f62276dee9e1a89c01af3d38030c361798058775515ca681e01c589a9c1670",
+  "wrapper_sha256": "3a0fc43be7f9e408614991f9b5554d134a90e86bb2b174950772b92f1f24e4d7"
+}

@@ -1,25 +1,26 @@
 # semibin2
 
-`semibin2` packages SemiBin 2.6.1 for TAFFISH.
+`semibin2` packages SemiBin 2.6.2 for TAFFISH.
 
-- command: `taf-semibin2`; kind: `tool`; package: `2.6.1-r1`
-- image: `ghcr.io/taffish/semibin2:2.6.1-r1`
+- command: `taf-semibin2`; kind: `tool`; package: `2.6.2-r1`
+- image: `ghcr.io/taffish/semibin2:2.6.2-r1`
 - packaging license: Apache-2.0; upstream software: MIT
 - upstream: https://github.com/BigDataBiology/SemiBin
-- immutable source: `v2.6.1`, commit `bfce0e6000795bca61e442431e332928d6dae4df`
+- immutable source: `v2.6.2`, commit `7b25bf3b1d2b99c1f0bd030a85c257852c3cfa7f`
 
 ## What This App Packages
 
 A thin automatic-command wrapper around `SemiBin2`, CPU PyTorch and its
-runtime dependencies. Version 2.6.1 closes the temporary FASTA before handing it
-to marker estimation in long-read binning. This avoids silently truncated input;
-command names, numerical algorithms and output formats are unchanged.
+runtime dependencies. Version 2.6.2 fixes multi-sample bin collection with
+`--no-recluster` and with an empty pre-reclustering result, clears stale combined
+`bins/` outputs on rerun, and reuses long-read marker results by FASTA content
+identity. This package does not modify the upstream scientific algorithms.
 
 Runtime comes from the exact Bioconda package
-`semibin=2.6.1=pyhdfd78af_0`, SHA256
-`6803eb01519dd4271bc3bf0658757a9be285be57794cbbd323050e1e5df24340`.
+`semibin=2.6.2=pyhdfd78af_0`, SHA256
+`6b02746ba2aceecff91dd6da871723d2f81e10419a0aa6da824ff47e342a864a`.
 The official wheel has SHA256
-`b6b31a2ab2609209a2b2886c405490487fb054ef60076578f92b48dc8df70dd8`
+`6ba83453bf5088575cf26477341a9c1136e568e79500191da9a2d84d76214211`
 (official release digest; the runtime uses the separately verified Conda archive).
 Every Conda dependency is fixed by URL/build and independently SHA256-verified.
 Fixed digests/checksums detect changed bytes, not permanent retention: registry or
@@ -28,7 +29,7 @@ comments identify these sources and the successor-release repair boundary.
 
 ### Packaging changes
 
-Automatic resource discovery and the database helper now verify the same complete
+Automatic resource discovery and the database helper continue to verify the same complete
 inventory. A bad member prevents mounting the root or adding another member;
 repair or quarantine the exact damaged member first. Existing valid version-1
 resource inventories retain their original bytes and provenance on reuse. The
@@ -83,13 +84,13 @@ exact package version and check its wrapper identity:
 
 ```sh
 taf update
-taf install semibin2 2.6.1-r1
-taf-semibin2-v2.6.1-r1 --version
+taf install semibin2 2.6.2-r1
+taf-semibin2-v2.6.2-r1 --version
 ```
 
-The versioned command identifies package `2.6.1-r1`. The unversioned
+The versioned command identifies package `2.6.2-r1`. The unversioned
 `taf-semibin2` alias follows the latest installed local version; use
-`taf-semibin2-v2.6.1-r1` when this exact package is required.
+`taf-semibin2-v2.6.2-r1` when this exact package is required.
 
 ## Usage and Command Mode
 
@@ -114,7 +115,10 @@ binning, concatenate first and map reads against that concatenated reference.
 Abundance input is the upstream strobealign-aemb split-contig format, with at least
 five samples. Training writes `model.pt`; feature generation writes `data.csv` and
 `data_split.csv`; binning writes FASTA candidates under `output_bins/`.
-Use new output directories. Tiny smoke outputs do not assess real MAG completeness,
+Use new output directories. In 2.6.2, rerunning `multi_easy_bin` removes its previous
+combined `bins/` directory before copying the new results; archive outputs you need
+before rerunning. `bin_long` can reuse `markers.hmmout` in its own output directory
+when the FASTA content fingerprint and marker settings match. Tiny smoke outputs do not assess real MAG completeness,
 contamination, biological interpretation or suitability of an environment model.
 
 ## Backend Usage and Capability Matrix
@@ -204,7 +208,7 @@ Site directory ownership is never changed by an ordinary user's invocation.
 uses an installer-owned root (not group/world writable), private 0700 download
 cache, an exclusive lock, resumable HTTPS, exact recipe size/checksum, staging, full member
 inventory, READY hash and no-clobber promotion. Installed members are 0755/0644.
-New manifests record `app_release: 2.6.1-r1`; older valid inventories are verified, not rewritten.
+New manifests record `app_release: 2.6.2-r1`; older valid inventories are verified, not rewritten.
 Repeat the same command to resume or verify an already complete installation.
 Use `--source-dir DIR` for an offline archive import, `--dry-run` for a preview,
 and `verify` / `list` for full read-only inventory checks.
@@ -281,10 +285,17 @@ The release smoke tests check exact version and command availability, all twelve
 bundled models, FASTA hand-off to an independent reader, BAM feature extraction,
 one-epoch CPU training, model reuse, ORF tools, and optional database preparation.
 Use `taf-semibin2 SemiBin2 check_install` for the upstream installation check.
-The native x86_64 candidate passed Docker, rootless Podman and read-only
-Apptainer wrapper checks, including complete short/long-read command runs and
-read-only reuse after interruption. The image is 2,246,729,832 bytes; CPU PyTorch,
-numerical libraries, MMseqs2 and the twelve offline presets are retained.
+Release 2.6.2-r1 was validated on native x86_64 Linux with Docker, rootless Podman
+and a read-only Apptainer SIF from the same candidate image. Each backend passed
+all independent offline smoke commands and real-wrapper short/long-read and
+multi-sample runs, marker-cache reuse, failed-input checks and resource reuse.
+Docker and Podman also passed the complete non-root/read-only-root smoke matrix.
+Resource tests cover interrupted installation, recovery, HTTPS Range resume,
+idempotence, bad-library rejection and administrator-once/read-only-user sharing.
+The unpacked image is 2,246,733,233 bytes (about 2.09 GiB); the tested SIF is
+792,805,376 bytes. CPU PyTorch, numerical libraries, MMseqs2 and the twelve offline
+presets are retained. These are pre-publication local-image checks, not a claim
+that the later registry build, public CI or Index has already passed.
 A small derived fixture checks storage and command behavior, not biological bin
 quality, analytics performance on GPFS, a production GTDB download, or GPU support.
 The full optional GTDB is not in the image. Inspect the shipped license inventory
