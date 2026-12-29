@@ -1,142 +1,30 @@
-# semibin2
+# SemiBin2
 
-`semibin2` packages SemiBin 2.6.2 for TAFFISH.
+SemiBin2 groups metagenomic contigs into genome bins using read alignments or abundance data.
 
-- command: `taf-semibin2`; kind: `tool`; package: `2.6.2-r1`
-- image: `ghcr.io/taffish/semibin2:2.6.2-r1`
-- packaging license: Apache-2.0; upstream software: MIT
-- upstream: https://github.com/BigDataBiology/SemiBin
-- immutable source: `v2.6.2`, commit `7b25bf3b1d2b99c1f0bd030a85c257852c3cfa7f`
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-## What This App Packages
+**TAFFISH Tool** · `semibin2` · `2.6.2-r1` · [Upstream](https://semibin.readthedocs.io/) · [TAFFISH Hub](https://taffish.github.io/en/apps/semibin2/2.6.2-r1/)
 
-A thin automatic-command wrapper around `SemiBin2`, CPU PyTorch and its
-runtime dependencies. Version 2.6.2 fixes multi-sample bin collection with
-`--no-recluster` and with an empty pre-reclustering result, clears stale combined
-`bins/` outputs on rerun, and reuses long-read marker results by FASTA content
-identity. This package does not modify the upstream scientific algorithms.
-
-Runtime comes from the exact Bioconda package
-`semibin=2.6.2=pyhdfd78af_0`, SHA256
-`6b02746ba2aceecff91dd6da871723d2f81e10419a0aa6da824ff47e342a864a`.
-The official wheel has SHA256
-`6ba83453bf5088575cf26477341a9c1136e568e79500191da9a2d84d76214211`
-(official release digest; the runtime uses the separately verified Conda archive).
-Every Conda dependency is fixed by URL/build and independently SHA256-verified.
-Fixed digests/checksums detect changed bytes, not permanent retention: registry or
-Conda artifacts may disappear, and Debian APT indexes can change. Dockerfile
-comments identify these sources and the successor-release repair boundary.
-
-### Packaging changes
-
-Automatic resource discovery and the database helper continue to verify the same complete
-inventory. A bad member prevents mounting the root or adding another member;
-repair or quarantine the exact damaged member first. Existing valid version-1
-resource inventories retain their original bytes and provenance on reuse. The
-runtime retains the ordinary-user directory permissions and interruption handling
-from the previous packaging revision. The Docker build limits the open-file count
-only inside the legacy installer process; it does not change host limits.
-The scientific algorithms and bundled weights are unchanged. The storage-only
-GTDB adaptation described below also checks explicitly selected managed members.
-
-## Scope
-
-Supports default self-supervised binning, pretrained environments, single/coassembly
-and multi-sample paths, sequence features, CPU model training, local trusted custom
-models, concatenation and explicit upstream skill installation.
-
-The legacy taxonomy path includes MMseqs2 17 (the upstream recommended major range)
-and explicit GTDB preparation. FragGeneScan and Prodigal remain available for
-optional ORF selection. Algorithms are unchanged. Only `SemiBin/gtdb.py` is adapted:
-normal analysis never downloads, `download_GTDB` and destructive `--force` fail
-with preparation instructions, and an existing selected database is used read-only.
-The original module remains identifiable from the pinned upstream package.
-
-This is not a GPU image. Official optional CUDA PyTorch is a separate installation,
-not enabled by `--engine gpu` or a container runtime flag.
-Official entry points/extras and installation documentation expose no in-package GUI.
-ATLAS and Galaxy are separate workflow/service integrations, not a hidden local GUI.
-The upstream NotebookLM documentation assistant is an external service, not a
-container GUI or runtime dependency.
-
-## Container Contents
-
-`SemiBin2`, Python 3.11, CPU PyTorch, NumPy, pandas, scikit-learn, python-igraph,
-samtools, bedtools, HMMER, Prodigal, FragGeneScan, MMseqs2, argcomplete, shtab and `semibin-db`.
-The digest-pinned micromamba base is used for a two-stage build. Package caches,
-top-level development headers/documentation, static libraries, sysroots, bytecode,
-selected site-package tests and Conda installation-test payloads are removed only after
-original Conda notices are archived. Package-internal interfaces and headers,
-standard-library support/test modules and upstream reference resources are retained;
-this is not a claim that all headers or test-named directories are absent.
-Exact package inventories, original
-notice files, hashes and split-package attribution live under
-`/opt/semibin2/share/{doc,licenses}`. `conda-licenses.py verify` is read-only.
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-Install TAFFISH and a working Docker, Podman, or Apptainer backend first.
-Apptainer requires native x86_64 Linux for this app; see the backend matrix below
-for platform and emulation boundaries.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-After this release is published and available in the TAFFISH index, install the
-exact package version and check its wrapper identity:
+Container platforms: `linux/amd64`.
 
 ```sh
 taf update
 taf install semibin2 2.6.2-r1
-taf-semibin2-v2.6.2-r1 --version
 ```
 
-The versioned command identifies package `2.6.2-r1`. The unversioned
-`taf-semibin2` alias follows the latest installed local version; use
-`taf-semibin2-v2.6.2-r1` when this exact package is required.
+## Data and Databases
 
-## Usage and Command Mode
+<details>
+<summary>Resources, Databases, and Platform</summary>
 
-```sh
-taf-semibin2 SemiBin2 single_easy_bin -i contigs.fa -b reads.sorted.bam -o result -p 8 --engine cpu
-taf-semibin2 SemiBin2 single_easy_bin -i contigs.fa -b reads.sorted.bam -o result -p 8 --engine cpu --environment human_gut
-taf-semibin2 -- --help
-taf-semibin2 -- --version
-taf-semibin2 samtools --version
-```
-
-Always include `SemiBin2` before an upstream subcommand: automatic command mode
-would otherwise try to execute that subcommand as an executable.
-Wrapper `--help` is the short operational manual; `--version` is package identity.
-For an argument containing spaces use a preserved inner quote, e.g.
-`-i "'input/contigs 1.fa'"`.
-
-## Inputs and Output Notes
-
-Contigs and coordinate-sorted BAM must refer to the same identifiers; for multi-sample
-binning, concatenate first and map reads against that concatenated reference.
-Abundance input is the upstream strobealign-aemb split-contig format, with at least
-five samples. Training writes `model.pt`; feature generation writes `data.csv` and
-`data_split.csv`; binning writes FASTA candidates under `output_bins/`.
-Use new output directories. In 2.6.2, rerunning `multi_easy_bin` removes its previous
-combined `bins/` directory before copying the new results; archive outputs you need
-before rerunning. `bin_long` can reuse `markers.hmmout` in its own output directory
-when the FASTA content fingerprint and marker settings match. Tiny smoke outputs do not assess real MAG completeness,
-contamination, biological interpretation or suitability of an environment model.
-
-## Backend Usage and Capability Matrix
-
-| Capability | Docker | Podman | Apptainer |
-| --- | --- | --- | --- |
-| Native Linux CPU | linux/amd64 | linux/amd64 | linux/amd64 read-only SIF |
-| GPU | unsupported CPU runtime; use CPU or separate upstream CUDA environment | same | same |
-| Shared DB/custom model | optional read-only bind; synthetic reuse validated | optional read-only bind; synthetic reuse validated | read-only bind into SIF; synthetic reuse validated |
-| GUI | N/A, CLI package; Galaxy/ATLAS are separate services/workflows | same | same |
-
-Use `TAFFISH_CONTAINER_BACKEND=docker|podman|apptainer` with the ordinary wrapper.
-Apptainer requires Linux. See installed help for all three concrete bind commands.
-Only `linux/amd64` is declared. Docker/Podman request that platform explicitly; emulation is not native support.
-
-## Resources, Databases, and Platform
-
-### Bundled pretrained models
+#### Bundled pretrained models
 
 The exact upstream distribution includes twelve read-only models:
 `built_environment`, `cat_gut`, `chicken_caecum`, `dog_gut`, `global`,
@@ -159,7 +47,7 @@ Keep version/provenance and a checksum alongside it, directories 0755 and files
 0644, with administrator ownership; mount that root read-only and explicitly use
 `--model /resources/PROJECT/model.pt`. Never load untrusted PyTorch model files.
 
-### Legacy GTDB: fixed resource, explicit preparation
+#### Legacy GTDB: fixed resource, explicit preparation
 
 Default self-supervised and bundled-environment paths do not need GTDB.
 Deprecated semi-supervised taxonomy can use upstream's MMseqs-formatted GTDB v95:
@@ -232,7 +120,7 @@ the helper checks archive needs and each extraction member, but does not predict
 the memory/disk cost of your subsequent taxonomy analysis. Exact download size is
 recorded by the reviewed recipe, not a guessed fixed number here.
 
-### Selection, overrides and write map
+#### Selection, overrides and write map
 
 The wrapper exposes a prepared database root read-only at `/resources/semibin2`.
 Priority is `TAFFISH_SEMIBIN_DB_PATH`, then personal
@@ -266,20 +154,187 @@ explicitly selected user inputs, not part of automatic GTDB discovery.
 Complete production GTDB download
 and biological taxonomy validation are not part of this tiny engineering suite.
 
-## Troubleshooting and Boundaries
+</details>
 
-- Missing database: check the actual backend bind and exact member directory;
-  use `semibin-db verify`, not legacy `download_GTDB --force`.
-- Small/short contigs may yield no bins; inspect length thresholds and upstream logs.
-- GPU unavailable is expected in this CPU release, not cured by `--nv`/`--gpus`.
-- Advanced `install-skills` writes only where requested; it does not install a GUI.
-- Completion generators target the upstream `SemiBin2` command, not the two-word
-  `taf-semibin2 SemiBin2` wrapper interface. They do not modify host shell startup.
-  Generate a script explicitly with
-  `taf-semibin2 shtab -u --shell=bash --prog=SemiBin2 SemiBin.main.semibin_arg_parser > SemiBin2.bash`.
-  Use it only in a shell exposing the actual upstream command; regenerate on upgrades.
+## Quick Start
 
-## Testing and support limits
+Use `contigs.fa` and matching `reads.sorted.bam`. Reserve a new output directory.
+
+```sh
+taf-semibin2-v2.6.2-r1 SemiBin2 single_easy_bin -i contigs.fa -b reads.sorted.bam -o bins -p 8 --engine cpu
+```
+
+Check the binning results under `bins/`; the number of bins depends on the data.
+
+## Usage
+
+### Usage and Command Mode
+
+```sh
+taf-semibin2 SemiBin2 single_easy_bin -i contigs.fa -b reads.sorted.bam -o result -p 8 --engine cpu
+taf-semibin2 SemiBin2 single_easy_bin -i contigs.fa -b reads.sorted.bam -o result -p 8 --engine cpu --environment human_gut
+taf-semibin2 -- --help
+taf-semibin2 -- --version
+taf-semibin2 samtools --version
+```
+
+Always include `SemiBin2` before an upstream subcommand: automatic command mode
+would otherwise try to execute that subcommand as an executable.
+Wrapper `--help` is the short operational manual; `--version` is package identity.
+For an argument containing spaces use a preserved inner quote, e.g.
+`-i "'input/contigs 1.fa'"`.
+
+### Backend Usage and Capability Matrix
+
+| Capability | Docker | Podman | Apptainer |
+| --- | --- | --- | --- |
+| Native Linux CPU | linux/amd64 | linux/amd64 | linux/amd64 read-only SIF |
+| GPU | unsupported CPU runtime; use CPU or separate upstream CUDA environment | same | same |
+| Shared DB/custom model | optional read-only bind; synthetic reuse validated | optional read-only bind; synthetic reuse validated | read-only bind into SIF; synthetic reuse validated |
+| GUI | N/A, CLI package; Galaxy/ATLAS are separate services/workflows | same | same |
+
+Use `TAFFISH_CONTAINER_BACKEND=docker|podman|apptainer` with the ordinary wrapper.
+Apptainer requires Linux. See installed help for all three concrete bind commands.
+Only `linux/amd64` is declared. Docker/Podman request that platform explicitly; emulation is not native support.
+
+### TAFFISH help
+
+```sh
+taf-semibin2-v2.6.2-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/semibin2/2.6.2-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs and Output Notes
+
+Contigs and coordinate-sorted BAM must refer to the same identifiers; for multi-sample
+binning, concatenate first and map reads against that concatenated reference.
+Abundance input is the upstream strobealign-aemb split-contig format, with at least
+five samples. Training writes `model.pt`; feature generation writes `data.csv` and
+`data_split.csv`; binning writes FASTA candidates under `output_bins/`.
+Use new output directories. In 2.6.2, rerunning `multi_easy_bin` removes its previous
+combined `bins/` directory before copying the new results; archive outputs you need
+before rerunning. `bin_long` can reuse `markers.hmmout` in its own output directory
+when the FASTA content fingerprint and marker settings match. Tiny smoke outputs do not assess real MAG completeness,
+contamination, biological interpretation or suitability of an environment model.
+
+## Technical Details
+
+Release: [v2.6.2-r1](https://github.com/taffish/semibin2/tree/v2.6.2-r1) · [Package manifest](https://github.com/taffish/semibin2/blob/0fda99c8a9461cac768dd255e94acc63b28749e6/taffish.toml) · Image: `ghcr.io/taffish/semibin2:2.6.2-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`semibin2` packages SemiBin 2.6.2 for TAFFISH.
+
+- command: `taf-semibin2`; kind: `tool`; package: `2.6.2-r1`
+- image: `ghcr.io/taffish/semibin2:2.6.2-r1`
+- packaging license: Apache-2.0; upstream software: MIT
+- upstream: https://github.com/BigDataBiology/SemiBin
+- immutable source: `v2.6.2`, commit `7b25bf3b1d2b99c1f0bd030a85c257852c3cfa7f`
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+A thin automatic-command wrapper around `SemiBin2`, CPU PyTorch and its
+runtime dependencies. Version 2.6.2 fixes multi-sample bin collection with
+`--no-recluster` and with an empty pre-reclustering result, clears stale combined
+`bins/` outputs on rerun, and reuses long-read marker results by FASTA content
+identity. This package does not modify the upstream scientific algorithms.
+
+Runtime comes from the exact Bioconda package
+`semibin=2.6.2=pyhdfd78af_0`, SHA256
+`6b02746ba2aceecff91dd6da871723d2f81e10419a0aa6da824ff47e342a864a`.
+The official wheel has SHA256
+`6ba83453bf5088575cf26477341a9c1136e568e79500191da9a2d84d76214211`
+(official release digest; the runtime uses the separately verified Conda archive).
+Every Conda dependency is fixed by URL/build and independently SHA256-verified.
+Fixed digests/checksums detect changed bytes, not permanent retention: registry or
+Conda artifacts may disappear, and Debian APT indexes can change. Dockerfile
+comments identify these sources and the successor-release repair boundary.
+
+#### Packaging changes
+
+Automatic resource discovery and the database helper continue to verify the same complete
+inventory. A bad member prevents mounting the root or adding another member;
+repair or quarantine the exact damaged member first. Existing valid version-1
+resource inventories retain their original bytes and provenance on reuse. The
+runtime retains the ordinary-user directory permissions and interruption handling
+from the previous packaging revision. The Docker build limits the open-file count
+only inside the legacy installer process; it does not change host limits.
+The scientific algorithms and bundled weights are unchanged. The storage-only
+GTDB adaptation described below also checks explicitly selected managed members.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+Supports default self-supervised binning, pretrained environments, single/coassembly
+and multi-sample paths, sequence features, CPU model training, local trusted custom
+models, concatenation and explicit upstream skill installation.
+
+The legacy taxonomy path includes MMseqs2 17 (the upstream recommended major range)
+and explicit GTDB preparation. FragGeneScan and Prodigal remain available for
+optional ORF selection. Algorithms are unchanged. Only `SemiBin/gtdb.py` is adapted:
+normal analysis never downloads, `download_GTDB` and destructive `--force` fail
+with preparation instructions, and an existing selected database is used read-only.
+The original module remains identifiable from the pinned upstream package.
+
+This is not a GPU image. Official optional CUDA PyTorch is a separate installation,
+not enabled by `--engine gpu` or a container runtime flag.
+Official entry points/extras and installation documentation expose no in-package GUI.
+ATLAS and Galaxy are separate workflow/service integrations, not a hidden local GUI.
+The upstream NotebookLM documentation assistant is an external service, not a
+container GUI or runtime dependency.
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+`SemiBin2`, Python 3.11, CPU PyTorch, NumPy, pandas, scikit-learn, python-igraph,
+samtools, bedtools, HMMER, Prodigal, FragGeneScan, MMseqs2, argcomplete, shtab and `semibin-db`.
+The digest-pinned micromamba base is used for a two-stage build. Package caches,
+top-level development headers/documentation, static libraries, sysroots, bytecode,
+selected site-package tests and Conda installation-test payloads are removed only after
+original Conda notices are archived. Package-internal interfaces and headers,
+standard-library support/test modules and upstream reference resources are retained;
+this is not a claim that all headers or test-named directories are absent.
+Exact package inventories, original
+notice files, hashes and split-package attribution live under
+`/opt/semibin2/share/{doc,licenses}`. `conda-licenses.py verify` is read-only.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Install TAFFISH and a working Docker, Podman, or Apptainer backend first.
+Apptainer requires native x86_64 Linux for this app; see the backend matrix below
+for platform and emulation boundaries.
+
+Install the
+exact package version and check its wrapper identity:
+
+```sh
+taf update
+taf install semibin2 2.6.2-r1
+taf-semibin2-v2.6.2-r1 --version
+```
+
+The versioned command identifies package `2.6.2-r1`. The unversioned
+`taf-semibin2` alias follows the latest installed local version; use
+`taf-semibin2-v2.6.2-r1` when this exact package is required.
+
+</details>
+
+<details>
+<summary>Testing and support limits</summary>
 
 The release smoke tests check exact version and command availability, all twelve
 bundled models, FASTA hand-off to an independent reader, BAM feature extraction,
@@ -301,7 +356,28 @@ quality, analytics performance on GPFS, a production GTDB download, or GPU suppo
 The full optional GTDB is not in the image. Inspect the shipped license inventory
 at `/opt/semibin2/share/licenses/conda`.
 
+</details>
+
+## Troubleshooting
+
+### Troubleshooting and Boundaries
+
+- Missing database: check the actual backend bind and exact member directory;
+  use `semibin-db verify`, not legacy `download_GTDB --force`.
+- Small/short contigs may yield no bins; inspect length thresholds and upstream logs.
+- GPU unavailable is expected in this CPU release, not cured by `--nv`/`--gpus`.
+- Advanced `install-skills` writes only where requested; it does not install a GUI.
+- Completion generators target the upstream `SemiBin2` command, not the two-word
+  `taf-semibin2 SemiBin2` wrapper interface. They do not modify host shell startup.
+  Generate a script explicitly with
+  `taf-semibin2 shtab -u --shell=bash --prog=SemiBin2 SemiBin.main.semibin_arg_parser > SemiBin2.bash`.
+  Use it only in a shell exposing the actual upstream command; regenerate on upgrades.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 TAFFISH packaging: Apache-2.0. SemiBin: MIT. Dependencies keep their original
 licenses; full archived notices and their checksummed inventory are in the image.
@@ -315,3 +391,7 @@ GTDB resource attribution/terms are separate from the software license.
 Cite SemiBin (Pan et al. 2022), DOI
 https://doi.org/10.1038/s41467-022-29843-y, and SemiBin2 (Pan et al. 2023), DOI
 https://doi.org/10.1093/bioinformatics/btad209, plus resources used.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
