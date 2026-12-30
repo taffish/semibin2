@@ -8,6 +8,10 @@ SemiBin2 groups metagenomic contigs into genome bins using read alignments or ab
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+SemiBin 2.6.2 provides the CPU-only `SemiBin2` command for metagenomic binning on Linux amd64. Twelve pretrained models are included. Select `semibin-db` to manage or download separate GTDB data for legacy modes. The legacy `download_GTDB` command and forced GTDB replacement are disabled. Repeating the `multi_easy_bin` subcommand replaces the existing `bins` directory.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
