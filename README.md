@@ -2,9 +2,14 @@
 
 SemiBin2 groups metagenomic contigs into genome bins using read alignments or abundance data.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+SemiBin is developed by the [SemiBin project](https://semibin.readthedocs.io/). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `semibin2` · `2.6.2-r1` · [Upstream](https://semibin.readthedocs.io/) · [TAFFISH Hub](https://taffish.github.io/en/apps/semibin2/2.6.2-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `semibin2` · `2.6.2-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/semibin2/2.6.2-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/semibin2) and [GHCR](https://github.com/taffish/semibin2/pkgs/container/semibin2).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
